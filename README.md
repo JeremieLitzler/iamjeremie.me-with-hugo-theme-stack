@@ -64,7 +64,7 @@ Make sure also to specify Hugo version in the environment variable `HUGO_VERSION
 
 The theme stylesheets are compiled with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass), because libsass was deprecated in Hugo v0.153.0. Hugo does not bundle Dart Sass: it uses the `sass` executable it finds on the `PATH`. Run `hugo env` to check: it must list `github.com/sass/dart-sass/compiler`.
 
-The pinned version is **1.107.0**. Keep the local install and `DART_SASS_VERSION` in `netlify.toml` on the same version.
+The pinned version is **1.109.0**. Keep the local install and `DART_SASS_VERSION` in `netlify.toml` on the same version.
 
 ### Local machine (Windows)
 
@@ -81,8 +81,6 @@ To upgrade later, run `scoop update sass`, then bump `DART_SASS_VERSION` in `net
 ### Netlify
 
 `netlify.toml` sets `DART_SASS_VERSION` in `[build.environment]`. The build command downloads the matching Linux release tarball from GitHub, extracts it to `~/.local/dart-sass`, adds it to the `PATH` and runs `hugo env` (so the build log shows the Dart Sass version Hugo detected) before `npm run build:ci`. This is the method from [Hugo's Netlify guide](https://gohugo.io/host-and-deploy/deploy-to-netlify/).
-
-GitHub Actions (`.github/workflows/deploy.yml`) does not install Dart Sass.
 
 ### How the theme is switched to Dart Sass
 

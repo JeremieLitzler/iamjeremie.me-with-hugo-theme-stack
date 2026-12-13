@@ -19,7 +19,7 @@ command = """\
 
 [build.environment]
 # Keep in sync with the local Scoop install (`sass --version`).
-DART_SASS_VERSION = "1.107.0"
+DART_SASS_VERSION = "1.109.0"
 
 [[plugins]]
 package = "netlify-plugin-hugo-cache-resources"
