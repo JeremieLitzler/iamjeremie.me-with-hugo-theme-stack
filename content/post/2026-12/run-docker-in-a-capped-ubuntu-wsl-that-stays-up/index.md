@@ -92,10 +92,7 @@ wsl --manage Ubuntu --resize 15GB
 wsl -d Ubuntu -- sh -c "df -h / | tail -1; free -h | sed -n 2p"
 ```
 
-I expected about `14G` on `/` and `3.8Gi` of memory. Two limits are worth knowing:
-
-- 10 GB is impossible with a fresh installation. The file system cannot shrink below about 13.8 GB (`resize2fs: New size smaller than minimum (3374815)`), so I used 15 GB.
-- `wsl --import ... --vhd-size` is rejected as an invalid argument in WSL 2.7.3.0. Resize after the import instead.
+I expected about `14G` on `/` and `3.8Gi` of memory. One issue is not solved: 10 GB is impossible with a fresh installation. The file system cannot shrink below about 12.9 GiB (`resize2fs: New size smaller than minimum (3374815)`), so I used 15 GB. I tried to find out why, but I could not figure it out.
 
 The `ext4.vhdx` file starts small (2.67 GB on my machine) and grows up to 15 GB. It does not shrink when you delete files.
 
