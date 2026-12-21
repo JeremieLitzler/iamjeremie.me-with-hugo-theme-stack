@@ -1,7 +1,7 @@
 ---
 title: "Run Docker in a Capped Ubuntu WSL That Stays Up"
 description: "How I set up an Ubuntu WSL2 distro on E:\\WSL, capped at 15 GB of disk and 4 GB of RAM, running Docker Engine and kept alive from Windows logon."
-image: 2026-12-30-run-docker-in-a-capped-ubuntu-wsl-that-stays-up.jpg
+image: 2026-12-30-shipping-containers-stacked-in-a-harbor.jpg
 imageAlt: Shipping containers stacked in a harbor
 date: 2026-12-30
 categories:
@@ -14,9 +14,9 @@ tags:
   - PowerShell
 ---
 
-A container is only useful while it runs. On WSL, there is a catch: WSL stops a distro as soon as no process uses it, and Docker and every container stop with it.
+A container is only useful while it runs. On WSL, there is a catch: WSL stops a distribution as soon as no process uses it, and Docker and every container stop with it.
 
-On December 20, 2026, I set up an Ubuntu WSL2 distro stored on `E:\WSL`. I capped at 15 GB of disk and 4 GB of RAM to avoid later surprises. It runs Docker Engine, and keep running from Windows logon.
+On December 20, 2026, I set up an Ubuntu WSL2 distribution stored on `E:\WSL`. I capped at 15 GB of disk and 4 GB of RAM to avoid later surprises. It runs Docker Engine, and keeps running from Windows logon.
 
 I used WSL 2.7.3.0, Ubuntu 26.04.1 LTS, Docker 29.10.2 and Compose 5.8.1.
 
@@ -31,7 +31,7 @@ wsl --status
 wsl --install -d Ubuntu --no-launch
 ```
 
-If the install fails with `ERROR_ALREADY_EXISTS`, like I did since I was playing with different options, it means a distro is already registered. Check it with `wsl -l -v`. In my case, Ubuntu was registered but would not start: `Failed to attach disk 'E:\WSL\Ubuntu\ext4.vhdx'`, path not found, which made sense since I manually deleted the folder...
+If the install fails with `ERROR_ALREADY_EXISTS`, like I experienced since I was playing with different options, it means a distribution is already registered. Check it with `wsl -l -v`. In my case, Ubuntu was registered but would not start: `Failed to attach disk 'E:\WSL\Ubuntu\ext4.vhdx'`, path not found, which made sense since I manually deleted the folder...
 
 However, if you are not in my case, and only when you accept losing the old distro, unregister it and reinstall:
 
@@ -40,11 +40,11 @@ wsl --unregister Ubuntu
 wsl --install -d Ubuntu --no-launch
 ```
 
-`wsl --unregister` deletes the distro and its data for good. Also, a distro installed with `--no-launch` opens as root until you create a user.
+`wsl --unregister` deletes the distro and its data for good. Also, a distro installed with `--no-launch\` opens as root until you create a user.
 
 ## Move the Disk to E:\WSL
 
-My E drive is larger than the Windows default C drive, so I needed to export the distro, unregister it, then import it into the target folder:
+My E drive is larger than the Windows default C drive, so I needed to export the distribution, unregister it, then import it into the target folder:
 
 ```powershell
 New-Item -ItemType Directory -Force E:\WSL\Ubuntu | Out-Null
@@ -55,7 +55,7 @@ wsl -l -v
 Test-Path E:\WSL\Ubuntu\ext4.vhdx
 ```
 
-If the import fails, keep the tar, because it is your only copy. An imported distro always opens as root.
+If the import fails, keep the tar, because it is your only copy. An imported distribution always opens as root.
 
 ## Create the Default User
 
@@ -65,7 +65,7 @@ wsl --terminate Ubuntu
 wsl -d Ubuntu -- sh -c "whoami; id"
 ```
 
-The message `usermod: no changes` is harmless. I set the password myself, because `passwd` is interactive and a password must not go through a chat:
+The message `usermod: no changes` is harmless. I set the password myself:
 
 ```powershell
 wsl -d Ubuntu -u root passwd <username>
@@ -84,7 +84,7 @@ memory=4GB
 
 `memory=4GB` is the cap. It applies after `wsl --shutdown`. See the [WSL configuration documentation](https://learn.microsoft.com/en-us/windows/wsl/wsl-config) for the other settings.
 
-For the disk, I shrank the virtual disk in place with the distro stopped:
+For the disk, I shrank the virtual disk in place with the distribution stopped:
 
 ```powershell
 wsl --shutdown
@@ -94,7 +94,7 @@ wsl -d Ubuntu -- sh -c "df -h / | tail -1; free -h | sed -n 2p"
 
 I expected about `14G` on `/` and `3.8Gi` of memory. Two limits are worth knowing:
 
-- 10 GB is impossible with a fresh install. The filesystem cannot shrink below about 13.8 GB (`resize2fs: New size smaller than minimum (3374815)`), so I used 15 GB.
+- 10 GB is impossible with a fresh installation. The file system cannot shrink below about 13.8 GB (`resize2fs: New size smaller than minimum (3374815)`), so I used 15 GB.
 - `wsl --import ... --vhd-size` is rejected as an invalid argument in WSL 2.7.3.0. Resize after the import instead.
 
 The `ext4.vhdx` file starts small (2.67 GB on my machine) and grows up to 15 GB. It does not shrink when you delete files.
@@ -132,13 +132,13 @@ wsl --shutdown
 wsl -d Ubuntu -- sh -c "id -nG; docker --version; docker compose version; docker run --rm hello-world | sed -n 2p; systemctl is-enabled docker"
 ```
 
-The groups must include `docker`, `Hello from Docker!` must appear, and `systemctl is-enabled docker` must print `enabled`. systemd was already on in this distro, so Docker starts with WSL.
+The groups must include `docker`, `Hello from Docker!` must appear, and `systemctl is-enabled docker` must print `enabled`. systemd was already on in this distribution, so Docker starts with WSL.
 
 This is Docker Engine only, without Docker Desktop. `docker` works inside WSL, and from PowerShell I run `wsl -d Ubuntu -- docker ...`. The images live in the 15 GB virtual disk, so I run `docker system prune` when it fills.
 
 ## Keep WSL Running, Otherwise Containers Stop
 
-Here is the catch from the introduction. When WSL stops the distro, a service such as an MCP server on `localhost:8080` answers `ECONNREFUSED`. `--restart=unless-stopped` cannot help while the VM is off.
+Here is the catch from the introduction. When WSL stops the distribution, a service such as an MCP server on `localhost:8080` answers `ECONNREFUSED`. `--restart=unless-stopped\` cannot help while the VM is off.
 
 My fix is a logon scheduled task that starts a keep-alive process (`sleep infinity` inside Ubuntu), so WSL runs from each Windows logon. The task runs `wsl.exe` through `conhost.exe --headless`, so no console window opens. It is per-user and needs no admin rights, and I verified it after a restart:
 
